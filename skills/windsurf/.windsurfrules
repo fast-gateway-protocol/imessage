@@ -1,0 +1,42 @@
+# FGP iMessage Gateway
+
+Fast iMessage operations for macOS via FGP daemon (292x faster than MCP).
+
+## Quick Start
+
+```bash
+# CLI commands
+fgp-imessage recent --json
+fgp-imessage unread --json
+fgp-imessage messages "John" --json
+fgp-imessage send "Sarah" "Hello!"
+
+# Daemon mode
+fgp-imessage-daemon start
+fgp-imessage-client recent --params '{"limit":20}'
+```
+
+## Daemon Methods
+
+| Method | Description | Params |
+|--------|-------------|--------|
+| recent | Recent messages | days, limit |
+| unread | Unread messages | limit |
+| analytics | Stats | contact, days |
+| followup | Needs follow-up | days, stale |
+| bundle | Multi-query | include |
+
+## Socket
+
+`~/.fgp/services/imessage/daemon.sock`
+
+## Protocol
+
+NDJSON over Unix socket:
+```json
+{"id":"uuid","v":1,"method":"recent","params":{"limit":20}}
+```
+
+## Requirements
+
+- macOS, Full Disk Access, Automation permission

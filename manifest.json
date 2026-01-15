@@ -1,0 +1,143 @@
+{
+  "name": "imessage",
+  "version": "1.0.0",
+  "description": "Fast iMessage gateway for macOS - direct SQLite queries and AppleScript sending",
+  "platform": "macos",
+  "author": "Wolfgang Schoenberger",
+  "license": "MIT",
+  "repository": "https://github.com/fast-gateway-protocol/imessage",
+  "daemon": {
+    "entrypoint": "./target/release/fgp-imessage-daemon",
+    "socket": "imessage/daemon.sock",
+    "binary_name": "fgp-imessage-daemon"
+  },
+  "cli": {
+    "entrypoint": "./target/release/fgp-imessage",
+    "binary_name": "fgp-imessage"
+  },
+  "permissions": {
+    "full_disk_access": {
+      "required": true,
+      "reason": "Required to read ~/Library/Messages/chat.db"
+    },
+    "automation": {
+      "required": true,
+      "reason": "Required for AppleScript message sending via Messages.app"
+    }
+  },
+  "methods": [
+    {
+      "name": "recent",
+      "description": "Get recent messages across all contacts",
+      "params": [
+        {"name": "days", "type": "integer", "required": false, "default": 7, "description": "Days to look back"},
+        {"name": "limit", "type": "integer", "required": false, "default": 20, "description": "Max messages to return"}
+      ]
+    },
+    {
+      "name": "unread",
+      "description": "Get unread messages",
+      "params": [
+        {"name": "limit", "type": "integer", "required": false, "default": 50, "description": "Max messages to return"}
+      ]
+    },
+    {
+      "name": "analytics",
+      "description": "Get messaging analytics and statistics",
+      "params": [
+        {"name": "contact", "type": "string", "required": false, "description": "Filter to specific contact"},
+        {"name": "days", "type": "integer", "required": false, "default": 30, "description": "Days to analyze"}
+      ]
+    },
+    {
+      "name": "followup",
+      "description": "Get items needing follow-up (unanswered questions, stale conversations)",
+      "params": [
+        {"name": "days", "type": "integer", "required": false, "default": 30, "description": "Days to look back"},
+        {"name": "stale", "type": "integer", "required": false, "default": 3, "description": "Days before conversation is considered stale"}
+      ]
+    },
+    {
+      "name": "handles",
+      "description": "List active phone/email handles from recent messages",
+      "params": [
+        {"name": "days", "type": "integer", "required": false, "default": 30, "description": "Days to look back"},
+        {"name": "limit", "type": "integer", "required": false, "default": 50, "description": "Max handles to return"}
+      ]
+    },
+    {
+      "name": "unknown",
+      "description": "List messages from senders not in contacts",
+      "params": [
+        {"name": "days", "type": "integer", "required": false, "default": 30, "description": "Days to look back"},
+        {"name": "limit", "type": "integer", "required": false, "default": 20, "description": "Max unknown senders"}
+      ]
+    },
+    {
+      "name": "discover",
+      "description": "Discover potential contacts from frequent unknown senders",
+      "params": [
+        {"name": "days", "type": "integer", "required": false, "default": 90, "description": "Days to look back"},
+        {"name": "min_messages", "type": "integer", "required": false, "default": 3, "description": "Minimum messages to include"}
+      ]
+    },
+    {
+      "name": "bundle",
+      "description": "Bundle multiple queries for dashboard use (reduces round trips)",
+      "params": [
+        {"name": "include", "type": "string", "required": false, "default": "unread_count,recent", "description": "Comma-separated: unread_count,recent,analytics,followup_count"},
+        {"name": "recent_limit", "type": "integer", "required": false, "default": 10},
+        {"name": "recent_days", "type": "integer", "required": false, "default": 7},
+        {"name": "analytics_days", "type": "integer", "required": false, "default": 30},
+        {"name": "followup_days", "type": "integer", "required": false, "default": 30},
+        {"name": "followup_stale", "type": "integer", "required": false, "default": 3}
+      ]
+    }
+  ],
+  "cli_commands": [
+    {"name": "find", "description": "Find messages with a contact (keyword search)"},
+    {"name": "messages", "description": "Get messages with a specific contact"},
+    {"name": "recent", "description": "Get recent conversations across all contacts"},
+    {"name": "unread", "description": "Get unread messages"},
+    {"name": "text-search", "description": "Fast text search across all messages"},
+    {"name": "bundle", "description": "Run canonical LLM workload bundle"},
+    {"name": "send", "description": "Send a message to a contact"},
+    {"name": "send-by-phone", "description": "Send message directly to phone number"},
+    {"name": "contacts", "description": "List all contacts"},
+    {"name": "add-contact", "description": "Add a new contact"},
+    {"name": "analytics", "description": "Get conversation analytics"},
+    {"name": "followup", "description": "Detect messages needing follow-up"},
+    {"name": "groups", "description": "List all group chats"},
+    {"name": "group-messages", "description": "Get messages from a group chat"},
+    {"name": "attachments", "description": "Get attachments (photos, videos, files)"},
+    {"name": "reactions", "description": "Get reactions (tapbacks) from messages"},
+    {"name": "links", "description": "Extract URLs shared in conversations"},
+    {"name": "voice", "description": "Get voice messages with file paths"},
+    {"name": "thread", "description": "Get messages in a reply thread"},
+    {"name": "handles", "description": "List all phone/email handles"},
+    {"name": "unknown", "description": "Find messages from unknown senders"},
+    {"name": "discover", "description": "Discover frequent texters not in contacts"},
+    {"name": "scheduled", "description": "Get scheduled messages (pending sends)"},
+    {"name": "summary", "description": "Get conversation formatted for AI summarization"},
+    {"name": "setup", "description": "Configure Messages database access"},
+    {"name": "index", "description": "Index content for semantic search"},
+    {"name": "search", "description": "Semantic search across indexed content"},
+    {"name": "ask", "description": "Get AI-formatted context from knowledge base"},
+    {"name": "stats", "description": "Show knowledge base statistics"},
+    {"name": "clear", "description": "Clear indexed data"},
+    {"name": "sources", "description": "List available and indexed sources"}
+  ],
+  "performance": {
+    "typical_latency_ms": {
+      "recent": 8,
+      "unread": 10,
+      "analytics": 5,
+      "followup": 12,
+      "bundle": 15
+    },
+    "comparison": {
+      "vs_mcp_stdio": "75-292x faster",
+      "cold_start_eliminated": true
+    }
+  }
+}
